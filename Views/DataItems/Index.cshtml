@@ -1,0 +1,130 @@
+﻿@model List<MVCDataFusion.Models.DataItem>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+
+    <h1 class="titulo">📊 Data Fusion Arena</h1>
+    @if (ViewBag.Mensaje != null)
+    {
+        <div class="alerta">
+            📊 @ViewBag.Mensaje
+        </div>
+    }
+    <div class="contenido">
+
+        <!-- TABLA -->
+        <div class="tabla-container">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Nombre</td>
+                            <td>@item.Categoria</td>
+                            <td>@item.Valor</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- GRAFICA -->
+        <div class="grafica-container">
+            <canvas id="grafica"></canvas>
+        </div>
+
+    </div>
+
+    <!-- BOTONES -->
+    <div class="top-bar">
+
+        <a href="/DataItems/CargarAPI" class="api-btn">
+            🌐 API
+        </a>
+        <!-- IZQUIERDA -->
+        <div class="left-buttons">
+            <a href="/DataItems/CargarCSV" class="btn azul">CSV</a>
+            <a href="/DataItems/CargarJSON" class="btn morado">JSON</a>
+            <a href="/DataItems/CargarAPI" class="btn verde">API</a>
+            <a href="/DataItems/CargarSQL" class="btn naranja">SQL</a>
+        </div>
+
+        <!-- DERECHA -->
+        <div class="right-buttons">
+            <a href="/DataItems/RecargarTodo" class="btn azul">Recargar</a>
+
+            <button class="btn verde" onclick="filtrar()">Filtrar</button>
+
+            <form method="post" action="/DataItems/ExportarExcel" style="display:inline;">
+                <button type="submit" class="btn naranja">Exportar</button>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CHART -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const datos = @Html.Raw(Json.Serialize(Model));
+
+    const categorias = {};
+
+    datos.forEach(d => {
+    if (!categorias[d.categoria])
+    categorias[d.categoria] = 0;
+
+    categorias[d.categoria]++;
+    });
+
+    const ctx = document.getElementById('grafica');
+
+    new Chart(ctx, {
+    type: 'bar',
+    data: {
+    labels: Object.keys(categorias),
+    datasets: [{
+    label: 'Cantidad',
+    data: Object.values(categorias),
+    backgroundColor: [
+    '#7FB3D5', '#76D7C4', '#F7DC6F',
+    '#F5B7B1', '#BB8FCE', '#85C1E9'
+    ]
+    }]
+    },
+    options: {
+    plugins: {
+    legend: {
+    labels: {
+    color: '#333'
+    }
+    }
+    }
+    }
+    });
+
+    function filtrar() {
+    const filtrados = datos.filter(d => d.valor > 50);
+    alert("Registros > 50: " + filtrados.length);
+    }
+</script>
+
+
+
+<h3>Total registros: @Model.Count</h3>
+<h4>Total integrados: @Model.Count</h4>
